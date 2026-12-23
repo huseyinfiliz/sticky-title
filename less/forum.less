@@ -1,19 +1,17 @@
 .Sticky-Mobile-Header-Title() {
   position: fixed;
-  // @TODO: Left as left/right: this rule also translates, and a translate does not mirror in right-to-left languages as inset-inline-start/end would. https://docs.flarum.org/extend/update-2_x/#theme-and-less
-  left: 50%;
-  transform: translateX(-50%);
+  // Reserve space for the drawer and back button group on inline-start in Flarum 2.x
+  // and balance inline-end controls cleanly in both LTR and RTL layouts.
+  inset-inline: 88px;
   top: auto;
-  width: 85%;
-  padding: 0 15px;
-  z-index: 1000;
+  z-index: var(--zindex-header);
   color: var(--header-color);
   font-size: 14px;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 46px;
+  line-height: var(--header-height-phone);
 }
 
 @media @phone {
@@ -102,6 +100,7 @@
     border: 2px solid var(--control-bg);
     border-radius: 12px;
     overflow: hidden;
+    cursor: pointer;
     transition: all 0.2s ease;
 
     &:hover {
@@ -147,7 +146,7 @@
     }
   }
 
-  // FoF Byobu katılımcıları için stil
+  // Styling for FoF Byobu recipients
   &-recipients {
     display: flex;
     flex-direction: column;
