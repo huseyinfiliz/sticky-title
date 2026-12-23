@@ -1,5 +1,6 @@
 .Sticky-Mobile-Header-Title() {
   position: fixed;
+  // @TODO: Left as left/right: this rule also translates, and a translate does not mirror in right-to-left languages as inset-inline-start/end would. https://docs.flarum.org/extend/update-2_x/#theme-and-less
   left: 50%;
   transform: translateX(-50%);
   top: auto;
@@ -136,7 +137,7 @@
       font-size: 11px;
       font-weight: 600;
       &-icon {
-        margin-right: 4px;
+        margin-inline-end: 4px;
         font-size: 10px;
       }
 
@@ -170,7 +171,7 @@
     transition: all 0.2s ease;
     
     &-icon {
-      margin-right: 4px;
+      margin-inline-end: 4px;
       font-size: 10px;
       opacity: 0.85;
     }
