@@ -13,7 +13,7 @@
     "type": "flarum-extension",
     "license": "MIT",
     "require": {
-        "flarum/core": "^2.1"
+        "flarum/core": "^2.1.1"
     },
     "authors": [
         {
@@ -27,7 +27,7 @@
         "forum": "https://discuss.flarum.org/d/37973-sticky-title-extension/",
         "issues": "https://github.com/huseyinfiliz/sticky-title/issues",
         "source": "https://github.com/huseyinfiliz/sticky-title",
-        "docs": "https://github.com/huseyinfiliz/sticky-title/README.md"
+        "docs": "https://github.com/huseyinfiliz/sticky-title/blob/2.x/README.md"
     },
     "extra": {
         "flarum-extension": {
@@ -51,7 +51,7 @@
                 "css": true,
                 "locale": true,
                 "gitConf": true,
-                "githubActions": false,
+                "githubActions": true,
                 "prettier": true,
                 "typescript": true,
                 "bundlewatch": false,
