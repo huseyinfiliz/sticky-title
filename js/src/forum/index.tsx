@@ -8,10 +8,32 @@ import type PostStream from 'flarum/forum/components/PostStream';
 import StickyTitlePanel, { type IStickyTitlePanelAttrs, type StickyTitleDiscussion } from './components/StickyTitlePanel';
 import extendScrubber from './extendScrubber';
 import { addBlogTitleToHeader, addPageTitle, cleanupBlogHeaderTitle, cleanupPageTitle, isBlogArticleRoute, isFofPage } from './utils/headerTitle';
-import { getColorStyle, isMobile, MOBILE_MEDIA_QUERY, normalizeTagColorStyle, onMobileMediaChange } from './utils/mobile';
+import {
+  DESKTOP_MEDIA_QUERY,
+  type DeviceType,
+  getColorStyle,
+  getDeviceType,
+  isMobile,
+  MOBILE_MEDIA_QUERY,
+  normalizeTagColorStyle,
+  onMobileMediaChange,
+  onViewportMediaChange,
+  TABLET_MEDIA_QUERY,
+} from './utils/mobile';
 
-export { StickyTitlePanel, getColorStyle, isMobile, MOBILE_MEDIA_QUERY, normalizeTagColorStyle, onMobileMediaChange };
-export type { IStickyTitlePanelAttrs, StickyTitleDiscussion };
+export {
+  StickyTitlePanel,
+  DESKTOP_MEDIA_QUERY,
+  getColorStyle,
+  getDeviceType,
+  isMobile,
+  MOBILE_MEDIA_QUERY,
+  normalizeTagColorStyle,
+  onMobileMediaChange,
+  onViewportMediaChange,
+  TABLET_MEDIA_QUERY,
+};
+export type { DeviceType, IStickyTitlePanelAttrs, StickyTitleDiscussion };
 
 interface PostStreamWithDiscussion extends PostStream {
   attrs: PostStream['attrs'] & {
@@ -25,7 +47,7 @@ app.initializers.add('huseyinfiliz-sticky-title', () => {
   extendScrubber();
 
   mediaChangeUnsubscribe?.();
-  mediaChangeUnsubscribe = onMobileMediaChange(() => {
+  mediaChangeUnsubscribe = onViewportMediaChange(() => {
     m.redraw();
   });
 

@@ -2,8 +2,6 @@
 // while preserving Flarum 2.1.1's native ExtensionPage tabs, sections, and visibleWhen behavior.
 .huseyinfiliz-sticky-title-Page {
   .ExtensionPage-tabs {
-    padding-top: 20px;
-
     .Tabs-nav {
       display: inline-flex;
       flex-wrap: wrap;
@@ -54,20 +52,43 @@
   .ExtensionPage-settings {
     padding: 0 0 16px;
 
-    .Form {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    .AdminPage-settingsForm--sectioned {
+      > .Form-body {
+        --gap: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 100%;
+
+        > .SettingsSection,
+        > .SettingsSection:first-child {
+          width: 100%;
+          max-width: none;
+          --settings-section-body-max-width: none;
+          box-sizing: border-box;
+          margin: 0;
+          padding: 24px;
+          border: 1px solid var(--control-bg);
+          border-radius: 8px;
+          background: var(--body-bg);
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        > .Form-controls {
+          position: static;
+          border-top: 0;
+          padding: 4px 0 0;
+          margin-top: 0;
+          background: transparent;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px;
+          align-self: flex-start;
+        }
+      }
     }
 
     .SettingsSection {
-      padding: 24px;
-      border: 1px solid var(--control-bg);
-      border-radius: 8px;
-      background: var(--body-bg);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-      max-width: 760px;
-
       &-header {
         max-width: none;
       }
@@ -82,7 +103,7 @@
       }
 
       &-body {
-        max-width: 640px;
+        max-width: none;
 
         .Select {
           max-width: 100%;
@@ -90,9 +111,34 @@
       }
     }
 
-    .Form-controls,
-    .ButtonGroup {
-      align-self: flex-start;
+    #huseyinfiliz-sticky-title-section-scrubber {
+      .SettingsSection-body {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+
+        > .Form-group {
+          margin-bottom: 0;
+          padding: 14px 16px;
+          border: 1px solid var(--control-bg);
+          border-radius: 6px;
+          background: var(--body-bg);
+          transition: border-color 150ms ease;
+
+          &:hover {
+            border-color: var(--primary-color);
+          }
+
+          .Checkbox {
+            margin: 0;
+          }
+
+          .helpText {
+            margin-top: 6px;
+            margin-bottom: 0;
+          }
+        }
+      }
     }
   }
 
@@ -112,8 +158,15 @@
     }
 
     .ExtensionPage-settings {
-      .SettingsSection {
-        padding: 16px;
+      .AdminPage-settingsForm--sectioned > .Form-body {
+        > .SettingsSection,
+        > .SettingsSection:first-child {
+          padding: 16px;
+        }
+      }
+
+      #huseyinfiliz-sticky-title-section-scrubber .SettingsSection-body {
+        grid-template-columns: 1fr;
       }
     }
   }

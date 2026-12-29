@@ -2,10 +2,14 @@ import app from 'flarum/admin/app';
 import Extend from 'flarum/common/extenders';
 import type AdminPage from 'flarum/admin/components/AdminPage';
 
-const isWebPanelEnabled = (page: AdminPage<any>): boolean => {
-  const value = page.setting('huseyinfiliz-sticky-title.web_scrubber_title')();
+const isBoolSettingEnabled = (page: AdminPage<any>, key: string): boolean => {
+  const value = page.setting(key)();
   return !!value && value !== '0';
 };
+
+const isWebPanelEnabled = (page: AdminPage<any>): boolean => isBoolSettingEnabled(page, 'huseyinfiliz-sticky-title.web_scrubber_title');
+
+const isMobileHeaderEnabled = (page: AdminPage<any>): boolean => isBoolSettingEnabled(page, 'huseyinfiliz-sticky-title.mobile_header_enabled');
 
 export default [
   new Extend.Admin()
@@ -95,6 +99,17 @@ export default [
     )
     .setting(
       () => ({
+        setting: 'huseyinfiliz-sticky-title.mobile_header_enabled',
+        section: 'mobile',
+        type: 'boolean',
+        default: '1',
+        label: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.mobile_header_enabled_label'),
+        help: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.mobile_header_enabled_help'),
+      }),
+      20
+    )
+    .setting(
+      () => ({
         setting: 'huseyinfiliz-sticky-title.mobile_scroll_direction',
         section: 'mobile',
         type: 'select',
@@ -105,25 +120,41 @@ export default [
           always: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.mobile_scroll_options.always'),
           scroll_down: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.mobile_scroll_options.scroll_down'),
           scroll_up: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.mobile_scroll_options.scroll_up'),
-          never: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.mobile_scroll_options.never'),
         },
+        visibleWhen: isMobileHeaderEnabled,
       }),
       10
     )
     .setting(
       () => ({
-        setting: 'huseyinfiliz-sticky-title.scrubber_replace_original',
+        setting: 'huseyinfiliz-sticky-title.scrubber_replace_mobile',
         section: 'scrubber',
-        type: 'select',
-        default: 'both',
-        label: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_original_label'),
-        help: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_original_help'),
-        options: {
-          never: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_options.never'),
-          mobile: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_options.mobile'),
-          desktop: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_options.desktop'),
-          both: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_options.both'),
-        },
+        type: 'boolean',
+        default: '1',
+        label: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_mobile_label'),
+        help: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_mobile_help'),
+      }),
+      30
+    )
+    .setting(
+      () => ({
+        setting: 'huseyinfiliz-sticky-title.scrubber_replace_tablet',
+        section: 'scrubber',
+        type: 'boolean',
+        default: '1',
+        label: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_tablet_label'),
+        help: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_tablet_help'),
+      }),
+      20
+    )
+    .setting(
+      () => ({
+        setting: 'huseyinfiliz-sticky-title.scrubber_replace_desktop',
+        section: 'scrubber',
+        type: 'boolean',
+        default: '1',
+        label: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_desktop_label'),
+        help: app.translator.trans('huseyinfiliz-sticky-title.admin.settings.scrubber_replace_desktop_help'),
       }),
       10
     )

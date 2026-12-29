@@ -5,7 +5,7 @@ import ScrollListener from 'flarum/common/utils/ScrollListener';
 import type ItemList from 'flarum/common/utils/ItemList';
 import app from 'flarum/forum/app';
 import type PostStreamScrubber from 'flarum/forum/components/PostStreamScrubber';
-import { isActiveMobileScrollMode, isMobile } from './utils/mobile';
+import { type ActiveMobileScrollMode, getDeviceType, isActiveMobileScrollMode, isMobile } from './utils/mobile';
 
 interface StickyTitleScrubber extends PostStreamScrubber {
   showingTitle?: boolean;
@@ -16,11 +16,23 @@ interface StickyTitleScrubber extends PostStreamScrubber {
 
 const MOBILE_SHOW_THRESHOLD = 100;
 
+function getActiveMobileScrollMode(): ActiveMobileScrollMode | null {
+  const enabled = app.forum.attribute<boolean>('stickyTitleMobileHeaderEnabled') ?? true;
+  if (!enabled) return null;
+
+  const direction = app.forum.attribute<string>('stickyTitleMobileScroll');
+  return isActiveMobileScrollMode(direction) ? direction : null;
+}
+
 export default function extendScrubber(): void {
   override('flarum/forum/components/PostStreamScrubber', 'firstPostLabel', function (this: StickyTitleScrubber, original: () => Mithril.Children) {
-    const replaceOriginal = app.forum.attribute<string>('stickyTitleScrubberReplace');
-    const mobile = isMobile();
-    const shouldReplace = replaceOriginal === 'both' || (replaceOriginal === 'mobile' && mobile) || (replaceOriginal === 'desktop' && !mobile);
+    const device = getDeviceType();
+    const shouldReplace =
+      device === 'mobile'
+        ? (app.forum.attribute<boolean>('stickyTitleScrubberReplaceMobile') ?? true)
+        : device === 'tablet'
+          ? (app.forum.attribute<boolean>('stickyTitleScrubberReplaceTablet') ?? true)
+          : (app.forum.attribute<boolean>('stickyTitleScrubberReplaceDesktop') ?? true);
     const discussion = this.attrs.stream?.discussion;
 
     if (shouldReplace && discussion) {
@@ -36,10 +48,10 @@ export default function extendScrubber(): void {
   });
 
   extend('flarum/forum/components/PostStreamScrubber', 'viewItems', function (this: StickyTitleScrubber, items: ItemList<Mithril.Children>) {
-    const mobileScrollDirection = app.forum.attribute<string>('stickyTitleMobileScroll');
+    const mobileScrollDirection = getActiveMobileScrollMode();
     const discussion = this.attrs.stream?.discussion;
 
-    if (!isActiveMobileScrollMode(mobileScrollDirection) || !discussion || !items.has('toggle')) return;
+    if (!mobileScrollDirection || !discussion || !items.has('toggle')) return;
 
     const existing = items.get('toggle') as Mithril.Vnode<Record<string, any>, any> | undefined;
     const existingAttrs = existing && typeof existing === 'object' && existing.attrs ? existing.attrs : {};
@@ -73,8 +85,7 @@ export default function extendScrubber(): void {
   extend('flarum/forum/components/PostStreamScrubber', 'view', function (this: StickyTitleScrubber, vnode: Mithril.Vnode<any>) {
     if (!isMobile()) return;
 
-    const mobileScrollDirection = app.forum.attribute<string>('stickyTitleMobileScroll');
-    if (!isActiveMobileScrollMode(mobileScrollDirection) || !this.attrs.stream?.discussion) return;
+    if (!getActiveMobileScrollMode() || !this.attrs.stream?.discussion) return;
 
     if (vnode?.attrs && this.showingTitle) {
       vnode.attrs.className = `${vnode.attrs.className || ''} showing-title`.trim();
@@ -82,10 +93,10 @@ export default function extendScrubber(): void {
   });
 
   extend('flarum/forum/components/PostStreamScrubber', 'oncreate', function (this: StickyTitleScrubber) {
-    const mobileScrollDirection = app.forum.attribute<string>('stickyTitleMobileScroll');
+    const mobileScrollDirection = getActiveMobileScrollMode();
     const discussion = this.attrs.stream?.discussion;
 
-    if (!isActiveMobileScrollMode(mobileScrollDirection) || !discussion) return;
+    if (!mobileScrollDirection || !discussion) return;
 
     this.stickyTitleScrollListener?.stop();
 
