@@ -49,11 +49,19 @@
 }
 
 .PostStreamScrubber {
-  .Scrubber-first .ScrubberTitle {
-    display: inline;
-    vertical-align: middle;
-    @media @phone {
-      font-size: 12px;
+  .Scrubber-first {
+    max-width: 100%;
+
+    .Button-icon {
+      flex-shrink: 0;
+    }
+
+    .ScrubberTitle {
+      display: inline;
+      vertical-align: middle;
+      @media @phone {
+        font-size: 12px;
+      }
     }
   }
 
