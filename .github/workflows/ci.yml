@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - 2.x
+      - main
+  pull_request:
+
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: Lint PHP files
+        run: find . -maxdepth 4 -name '*.php' -not -path './vendor/*' -exec php -l {} +
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Composer dependencies for core typings
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Install JS dependencies
+        working-directory: js
+        run: yarn install --frozen-lockfile
+
+      - name: Check formatting
+        working-directory: js
+        run: yarn format-check
+
+      - name: Check TypeScript typings
+        working-directory: js
+        run: yarn check-typings
+
+      - name: Build production bundles
+        working-directory: js
+        run: yarn build
+
+      - name: Verify committed dist bundles are up to date
+        run: git diff --exit-code js/dist/

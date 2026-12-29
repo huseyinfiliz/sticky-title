@@ -10,4 +10,14 @@ tests/.phpunit.result.cache
 .vagrant
 .idea/*
 .vscode
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.yarnrc.yml
 js/coverage-ts
+js/stats.json
+js/dist-typings
