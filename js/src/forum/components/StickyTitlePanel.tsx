@@ -4,9 +4,10 @@ import Icon from 'flarum/common/components/Icon';
 import Link from 'flarum/common/components/Link';
 import type Discussion from 'flarum/common/models/Discussion';
 import app from 'flarum/forum/app';
-import { getColorStyle } from '../utils/mobile';
+import { getColorStyle, normalizeTagColorStyle } from '../utils/mobile';
 
 interface TagModel {
+  id?(): string;
   name(): string;
   slug(): string;
   color(): string | null;
@@ -17,6 +18,7 @@ interface TagModel {
 interface RecipientUserModel {
   id(): string;
   username(): string;
+  slug?(): string;
   displayName(): string;
 }
 
@@ -26,9 +28,9 @@ interface RecipientGroupModel {
 }
 
 export interface StickyTitleDiscussion extends Discussion {
-  tags?(): TagModel[];
-  recipientUsers?(): RecipientUserModel[];
-  recipientGroups?(): RecipientGroupModel[];
+  tags?(): (TagModel | undefined)[];
+  recipientUsers?(): (RecipientUserModel | undefined)[];
+  recipientGroups?(): (RecipientGroupModel | undefined)[];
 }
 
 export interface IStickyTitlePanelAttrs extends ComponentAttrs {
@@ -41,9 +43,17 @@ export default class StickyTitlePanel extends Component<IStickyTitlePanelAttrs> 
   view() {
     const { discussion, onScrollToFirst } = this.attrs;
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('a')) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        onScrollToFirst();
+      }
+    };
+
     return (
       <div className="StickyTitlePanel">
-        <div className="StickyTitlePanel-container" onclick={onScrollToFirst}>
+        <div className="StickyTitlePanel-container" role="button" tabIndex={0} onclick={onScrollToFirst} onkeydown={handleKeyDown}>
           <div className="StickyTitlePanel-header">
             <div className="StickyTitlePanel-label">{discussion.title()}</div>
           </div>
@@ -55,14 +65,14 @@ export default class StickyTitlePanel extends Component<IStickyTitlePanelAttrs> 
 
   protected renderContent(): Mithril.Children {
     const { discussion } = this.attrs;
-    const recipientUsers = discussion.recipientUsers?.() || [];
-    const recipientGroups = discussion.recipientGroups?.() || [];
+    const recipientUsers = (discussion.recipientUsers?.() || []).filter((user): user is RecipientUserModel => !!user);
+    const recipientGroups = (discussion.recipientGroups?.() || []).filter((group): group is RecipientGroupModel => !!group);
 
     if (recipientUsers.length > 0 || recipientGroups.length > 0) {
       return this.renderRecipients(recipientUsers, recipientGroups);
     }
 
-    const tags = discussion.tags?.() || [];
+    const tags = (discussion.tags?.() || []).filter((tag): tag is TagModel => !!tag);
     if (tags.length > 0) {
       return this.renderTags(tags);
     }
@@ -71,7 +81,7 @@ export default class StickyTitlePanel extends Component<IStickyTitlePanelAttrs> 
   }
 
   protected renderRecipients(recipientUsers: RecipientUserModel[], recipientGroups: RecipientGroupModel[]): Mithril.Children {
-    const { tagColorStyle } = this.attrs;
+    const tagColorStyle = normalizeTagColorStyle(this.attrs.tagColorStyle);
 
     return (
       <div className="StickyTitlePanel-recipients">
@@ -80,7 +90,7 @@ export default class StickyTitlePanel extends Component<IStickyTitlePanelAttrs> 
             {recipientUsers.map((user) => (
               <Link
                 key={user.id()}
-                href={app.route('user', { username: user.username() })}
+                href={app.route('user', { username: user.slug?.() ?? user.username() })}
                 className="RecipientLabel RecipientLabel--user"
                 style={getColorStyle(tagColorStyle, '#3498db')}
                 onclick={(e: MouseEvent) => e.stopPropagation()}
@@ -106,7 +116,7 @@ export default class StickyTitlePanel extends Component<IStickyTitlePanelAttrs> 
   }
 
   protected renderTags(tags: TagModel[]): Mithril.Children {
-    const { tagColorStyle } = this.attrs;
+    const tagColorStyle = normalizeTagColorStyle(this.attrs.tagColorStyle);
 
     return (
       <div className={`StickyTitlePanel-tags tag-style-${tagColorStyle}`}>
@@ -116,6 +126,7 @@ export default class StickyTitlePanel extends Component<IStickyTitlePanelAttrs> 
 
           return (
             <Link
+              key={tag.id?.() ?? tag.slug()}
               href={app.route('tag', { tags: tag.slug() })}
               style={getColorStyle(tagColorStyle, tag.color() || '#888')}
               className={className}

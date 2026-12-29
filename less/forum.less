@@ -44,7 +44,7 @@
 
   #app-navigation .Navigation-back {
     position: relative;
-    z-index: 1001;
+    z-index: calc(~"var(--zindex-header) + 1");
   }
 }
 
@@ -115,6 +115,11 @@
       border-color: var(--primary-color);
       transform: translateY(-2px);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--primary-color);
+      outline-offset: 2px;
     }
   }
 

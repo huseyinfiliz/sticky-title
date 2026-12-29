@@ -5,7 +5,7 @@ import ScrollListener from 'flarum/common/utils/ScrollListener';
 import type ItemList from 'flarum/common/utils/ItemList';
 import app from 'flarum/forum/app';
 import type PostStreamScrubber from 'flarum/forum/components/PostStreamScrubber';
-import { isMobile } from './utils/mobile';
+import { isActiveMobileScrollMode, isMobile } from './utils/mobile';
 
 interface StickyTitleScrubber extends PostStreamScrubber {
   showingTitle?: boolean;
@@ -39,11 +39,19 @@ export default function extendScrubber(): void {
     const mobileScrollDirection = app.forum.attribute<string>('stickyTitleMobileScroll');
     const discussion = this.attrs.stream?.discussion;
 
-    if (mobileScrollDirection === 'never' || !discussion || !items.has('toggle')) return;
+    if (!isActiveMobileScrollMode(mobileScrollDirection) || !discussion || !items.has('toggle')) return;
+
+    const existing = items.get('toggle') as Mithril.Vnode<Record<string, any>, any> | undefined;
+    const existingAttrs = existing && typeof existing === 'object' && existing.attrs ? existing.attrs : {};
 
     items.setContent(
       'toggle',
-      <button type="button" className="Button Dropdown-toggle" data-toggle="dropdown">
+      <button
+        type={existingAttrs.type || 'button'}
+        data-toggle={existingAttrs['data-toggle'] || 'dropdown'}
+        {...existingAttrs}
+        className={existingAttrs.className || 'Button Dropdown-toggle'}
+      >
         <span className="MobileOriginalContent">
           {this.viewingText()} <Icon name="fas fa-sort" />
         </span>
@@ -56,12 +64,9 @@ export default function extendScrubber(): void {
     this.showingTitle = false;
     this.stickyTitleLastScrollTop = 0;
 
-    const discussion = this.attrs.stream?.discussion;
-    const discussionId = discussion?.id();
-    if (discussionId && this.stickyTitleLastDiscussionId !== discussionId) {
+    const discussionId = this.attrs.stream?.discussion?.id();
+    if (discussionId) {
       this.stickyTitleLastDiscussionId = discussionId;
-      this.showingTitle = false;
-      this.stickyTitleLastScrollTop = 0;
     }
   });
 
@@ -69,7 +74,7 @@ export default function extendScrubber(): void {
     if (!isMobile()) return;
 
     const mobileScrollDirection = app.forum.attribute<string>('stickyTitleMobileScroll');
-    if (mobileScrollDirection === 'never' || !this.attrs.stream?.discussion) return;
+    if (!isActiveMobileScrollMode(mobileScrollDirection) || !this.attrs.stream?.discussion) return;
 
     if (vnode?.attrs && this.showingTitle) {
       vnode.attrs.className = `${vnode.attrs.className || ''} showing-title`.trim();
@@ -80,7 +85,7 @@ export default function extendScrubber(): void {
     const mobileScrollDirection = app.forum.attribute<string>('stickyTitleMobileScroll');
     const discussion = this.attrs.stream?.discussion;
 
-    if (mobileScrollDirection === 'never' || !discussion) return;
+    if (!isActiveMobileScrollMode(mobileScrollDirection) || !discussion) return;
 
     this.stickyTitleScrollListener?.stop();
 

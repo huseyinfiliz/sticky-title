@@ -2,7 +2,10 @@ import type Discussion from 'flarum/common/models/Discussion';
 import app from 'flarum/forum/app';
 import { isMobile } from './mobile';
 
+const PAGE_TITLE_OBSERVER_TIMEOUT_MS = 5000;
+
 let pageTitleObserver: MutationObserver | null = null;
+let pageTitleObserverTimeout: ReturnType<typeof setTimeout> | null = null;
 
 export function addBlogTitleToHeader(discussion: Discussion | null | undefined): void {
   if (!isMobile() || !discussion) return;
@@ -25,7 +28,7 @@ export function addBlogTitleToHeader(discussion: Discussion | null | undefined):
     return;
   }
 
-  const titleElement = document.createElement('div');
+  const titleElement = document.createElement('span');
   titleElement.className = 'PageTitle-container';
 
   const titleSpan = document.createElement('span');
@@ -52,13 +55,31 @@ export function cleanupBlogHeaderTitle(): void {
   if (originalCaret) originalCaret.style.display = '';
 }
 
+export function isBlogArticleRoute(): boolean {
+  const currentRoute = app.current?.get('routeName');
+  return typeof currentRoute === 'string' && (currentRoute === 'blogArticle' || currentRoute.startsWith('blogArticle.'));
+}
+
 export function isFofPage(): boolean {
   const currentRoute = app.current?.get('routeName');
   return currentRoute === 'page' || (typeof currentRoute === 'string' && currentRoute.startsWith('page.'));
 }
 
+function disconnectPageTitleObserver(): void {
+  if (pageTitleObserver) {
+    pageTitleObserver.disconnect();
+    pageTitleObserver = null;
+  }
+
+  if (pageTitleObserverTimeout !== null) {
+    clearTimeout(pageTitleObserverTimeout);
+    pageTitleObserverTimeout = null;
+  }
+}
+
 function applyPageTitle(): boolean {
-  const pageTitle = document.querySelector('.PageHero-title, h1.PageHero-title, .Page-title');
+  const container = document.getElementById('content') || document;
+  const pageTitle = container.querySelector('.PageHero-title, h1.PageHero-title, .Page-title');
   const appNavigation = document.querySelector('#app-navigation .Navigation');
 
   if (!pageTitle || !appNavigation) return false;
@@ -85,10 +106,7 @@ function applyPageTitle(): boolean {
 }
 
 export function cleanupPageTitle(): void {
-  if (pageTitleObserver) {
-    pageTitleObserver.disconnect();
-    pageTitleObserver = null;
-  }
+  disconnectPageTitleObserver();
 
   const appNavigation = document.querySelector('#app-navigation .Navigation');
   if (appNavigation) {
@@ -102,19 +120,21 @@ export function addPageTitle(): void {
     return;
   }
 
-  if (pageTitleObserver) {
-    pageTitleObserver.disconnect();
-    pageTitleObserver = null;
-  }
+  disconnectPageTitleObserver();
 
   if (applyPageTitle()) return;
 
+  const observerRoot = document.getElementById('content') || document.documentElement;
+
   pageTitleObserver = new MutationObserver(() => {
     if (applyPageTitle()) {
-      pageTitleObserver?.disconnect();
-      pageTitleObserver = null;
+      disconnectPageTitleObserver();
     }
   });
 
-  pageTitleObserver.observe(document.body, { childList: true, subtree: true });
+  pageTitleObserver.observe(observerRoot, { childList: true, subtree: true });
+
+  pageTitleObserverTimeout = setTimeout(() => {
+    disconnectPageTitleObserver();
+  }, PAGE_TITLE_OBSERVER_TIMEOUT_MS);
 }
