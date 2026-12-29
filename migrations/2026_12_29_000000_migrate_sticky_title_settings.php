@@ -53,7 +53,7 @@ return [
             };
 
             foreach ($map as $device => $value) {
-                $key = "huseyinfiliz-sticky-title.scrubber_replace_{$device}";
+                $key = 'huseyinfiliz-sticky-title.scrubber_replace_'.$device;
                 if (! (clone $settings)->where('key', $key)->exists()) {
                     (clone $settings)->insert([
                         'key' => $key,

@@ -59,7 +59,7 @@
                 "backendTesting": false,
                 "phpstan": false,
                 "editorConfig": true,
-                "styleci": false
+                "styleci": true
             }
         }
     },
