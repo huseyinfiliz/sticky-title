@@ -215,3 +215,115 @@
     }
   }
 }
+
+.StickyTitle-phoneLogoTitle {
+  display: none;
+}
+
+@media @phone {
+  @media (orientation: portrait), (min-height: 480px) {
+    @supports selector(:has(*)) {
+      #app.App--phoneHeaderLogo {
+        .App-phoneLogo {
+          > a {
+            transition: opacity 0.25s ease-in-out;
+          }
+
+          .StickyTitle-phoneLogoTitle {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 0;
+            margin: 0;
+            border: 0;
+            background: transparent;
+            color: var(--header-color);
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease-in-out;
+
+            &-text {
+              display: block;
+              max-width: 100%;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+              transition: none;
+            }
+          }
+
+          &.StickyTitle--active {
+            > a {
+              opacity: 0;
+              pointer-events: none;
+            }
+
+            .StickyTitle-phoneLogoTitle {
+              opacity: 1;
+              pointer-events: auto;
+            }
+          }
+        }
+
+        // Blog article title sits inside the 40px .App-titleControl row below the phone logo.
+        .PageTitle-container {
+          position: static;
+          inset-inline: auto;
+          margin-top: 0;
+          width: 100%;
+          padding-inline: 16px;
+          z-index: auto;
+          line-height: var(--title-row-height-phone);
+        }
+
+        // FoF Pages title moves into a matching 40px row below the phone logo so it never
+        // overlaps .App-phoneLogo in the top bar.
+        &:has(#app-navigation .PageTitle.Navigation-title) {
+          --title-row-offset: var(--title-row-height-phone);
+
+          .App-navigation {
+            box-shadow: none;
+          }
+        }
+
+        #app-navigation .Navigation .PageTitle.Navigation-title {
+          position: fixed;
+          top: var(--header-height-phone);
+          inset-inline: 0;
+          height: var(--title-row-height-phone);
+          line-height: var(--title-row-height-phone);
+          padding-inline: 16px;
+          background: var(--header-bg);
+          z-index: calc(~"var(--zindex-header) - 1");
+        }
+
+        &.scrolled #app-navigation .Navigation .PageTitle.Navigation-title {
+          box-shadow: 0 2px 6px var(--shadow-color);
+        }
+
+        // Under PhoneHeaderLogo, the sticky discussion title is shown in .App-phoneLogo,
+        // so the secondary scrubber row keeps its native "X of Y" label without duplicating the title.
+        .PostStreamScrubber .Dropdown-toggle {
+          .MobileOriginalContent {
+            opacity: 1 !important;
+          }
+
+          .MobileStickyTitle {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+}
